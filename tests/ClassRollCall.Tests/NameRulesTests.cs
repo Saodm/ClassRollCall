@@ -141,7 +141,7 @@ public class NameRulesTests
         Assert.False(NameRules.IsValidClassName(string.Empty, out var reason));
         Assert.False(string.IsNullOrWhiteSpace(reason));
 
-        Assert.True(NameRules.IsValidClassName("高二14班", out _));
+        Assert.True(NameRules.IsValidClassName("示例班", out _));
 
         var tooLong = new string('班', NameRules.MaxClassNameLength + 1);
         Assert.False(NameRules.IsValidClassName(tooLong, out _));

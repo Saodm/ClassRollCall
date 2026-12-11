@@ -28,7 +28,7 @@ public class ImportServiceTests
     public void ImportRows_SkipsHeaderRow()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         var rows = Rows.Of(
             new[] { "姓名" },
             new[] { "张三" },
@@ -52,7 +52,7 @@ public class ImportServiceTests
     public void ImportRows_WithoutHeader_ImportsFirstRowToo()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         var rows = Rows.Of(new[] { "张三" }, new[] { "李四" });
 
         var result = context.Import.ImportRows(rows, Options(classId));
@@ -64,7 +64,7 @@ public class ImportServiceTests
     public void ImportRows_SkipsBlankRowsAndCountsThem()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         var rows = Rows.Of(
             new[] { "姓名" },
             new[] { "张三" },
@@ -93,7 +93,7 @@ public class ImportServiceTests
     public void ImportRows_TrimsWhitespaceAndZeroWidthCharacters()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         var rows = Rows.Of(
             new[] { "  \u3000张三 \u3000" },
             new[] { "\uFEFF李四\u200B" },
@@ -109,7 +109,7 @@ public class ImportServiceTests
     public void ImportRows_AllDigitValues_RejectedIntoIssues()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         var rows = Rows.Of(
             new[] { "姓名" },
             new[] { "张三" },
@@ -139,7 +139,7 @@ public class ImportServiceTests
     public void ImportRows_DuplicateMode_SkipExactDuplicate_SkipsExistingAndInBatchRepeats()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         context.Students.Add(classId, "张三");
         var rows = Rows.Of(
             new[] { "张三" },
@@ -158,7 +158,7 @@ public class ImportServiceTests
     public void ImportRows_DuplicateMode_AllowDuplicates_KeepsRepeatedNames()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         context.Students.Add(classId, "张三");
         var rows = Rows.Of(
             new[] { "张三" },
@@ -181,7 +181,7 @@ public class ImportServiceTests
     public void ImportRows_DuplicateCheck_IsCaseInsensitiveForAsciiNames()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         context.Students.Add(classId, "Amy");
         var rows = Rows.Of(new[] { "Amy" }, new[] { "amy" });
 
@@ -198,7 +198,7 @@ public class ImportServiceTests
     public void ImportRows_AppendMode_KeepsExistingStudents()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         context.Students.AddMany(classId, new[] { "张三", "李四" });
 
         var result = context.Import.ImportRows(Rows.Of(new[] { "王五" }), Options(classId));
@@ -211,7 +211,7 @@ public class ImportServiceTests
     public void ImportRows_ReplaceMode_ClearsExistingStudentsFirst()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         context.Students.AddMany(classId, new[] { "张三", "李四" });
 
         var options = Options(classId);
@@ -229,8 +229,8 @@ public class ImportServiceTests
     public void ImportRows_ReplaceMode_LeavesOtherClassesAlone()
     {
         using var context = new TestDatabase();
-        var first = context.Classes.Create("高二14班");
-        var second = context.Classes.Create("高二15班");
+        var first = context.Classes.Create("示例班");
+        var second = context.Classes.Create("示例二班");
         context.Students.AddMany(first, new[] { "张三" });
         context.Students.AddMany(second, new[] { "李四", "王五" });
 
@@ -247,7 +247,7 @@ public class ImportServiceTests
     public void ImportRows_CountsAddUp()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         context.Students.Add(classId, "张三");
 
         var rows = Rows.Of(
@@ -281,7 +281,7 @@ public class ImportServiceTests
     public void ImportRows_ShortRows_AreTreatedAsBlank()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         var rows = Rows.Of(
             new[] { "序号", "姓名" },
             new[] { "1" },
@@ -302,7 +302,7 @@ public class ImportServiceTests
     public void ImportRows_NoStudentWithEmptyNameIsEverInserted()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         var rows = Rows.Of(
             new[] { "" },
             new[] { "   " },
@@ -322,7 +322,7 @@ public class ImportServiceTests
     public void ImportRows_InvalidNameColumnIndex_ThrowsDomainException()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         var options = Options(classId, nameColumn: -1);
 
         Assert.Throws<DomainException>(() => context.Import.ImportRows(Rows.Of(new[] { "张三" }), options));
@@ -341,7 +341,7 @@ public class ImportServiceTests
     public void ImportRows_ReportsProgress()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         var messages = new List<string>();
 
         context.Import.ImportRows(Rows.Of(new[] { "张三" }), Options(classId), messages.Add);
@@ -354,13 +354,13 @@ public class ImportServiceTests
     public void ImportRows_MultiClass_CreatesMissingClasses()
     {
         using var context = new TestDatabase();
-        var target = context.Classes.Create("高二14班");
+        var target = context.Classes.Create("示例班");
         var rows = Rows.Of(
             new[] { "班级", "姓名" },
-            new[] { "高二14班", "张三" },
-            new[] { "高二15班", "李四" },
-            new[] { "高二15班", "王五" },
-            new[] { "高二16班", "赵六" });
+            new[] { "示例班", "张三" },
+            new[] { "示例二班", "李四" },
+            new[] { "示例二班", "王五" },
+            new[] { "示例三班", "赵六" });
 
         var options = Options(target, nameColumn: 1);
         options.HasHeader = true;
@@ -374,15 +374,15 @@ public class ImportServiceTests
 
         var created = context.Classes.GetAll().ToDictionary(c => c.Name, c => c);
         Assert.Equal(3, created.Count); // the pre-existing target plus two auto-created classes
-        Assert.Equal(1, created["高二14班"].StudentCount);
-        Assert.Equal(2, created["高二15班"].StudentCount);
-        Assert.Equal(1, created["高二16班"].StudentCount);
+        Assert.Equal(1, created["示例班"].StudentCount);
+        Assert.Equal(2, created["示例二班"].StudentCount);
+        Assert.Equal(1, created["示例三班"].StudentCount);
 
-        var summary15 = result.Classes.Single(c => c.ClassName == "高二15班");
+        var summary15 = result.Classes.Single(c => c.ClassName == "示例二班");
         Assert.True(summary15.Created);
         Assert.Equal(2, summary15.Imported);
 
-        var summary14 = result.Classes.Single(c => c.ClassName == "高二14班");
+        var summary14 = result.Classes.Single(c => c.ClassName == "示例班");
         Assert.False(summary14.Created);
 
         Assert.Empty(result.Issues);
@@ -392,11 +392,11 @@ public class ImportServiceTests
     public void ImportRows_MultiClass_DoesNotCreateWhenNotAllowed()
     {
         using var context = new TestDatabase();
-        var target = context.Classes.Create("高二14班");
+        var target = context.Classes.Create("示例班");
         var rows = Rows.Of(
             new[] { "班级", "姓名" },
-            new[] { "高二14班", "张三" },
-            new[] { "高二15班", "李四" });
+            new[] { "示例班", "张三" },
+            new[] { "示例二班", "李四" });
 
         var options = Options(target, nameColumn: 1);
         options.HasHeader = true;
@@ -407,7 +407,7 @@ public class ImportServiceTests
 
         Assert.Equal(1, result.TotalImported);
         Assert.Single(context.Classes.GetAll());
-        Assert.Equal("高二14班", context.Classes.GetAll()[0].Name);
+        Assert.Equal("示例班", context.Classes.GetAll()[0].Name);
         var issue = Assert.Single(result.Issues);
         Assert.Equal("李四", issue.Value);
         Assert.Contains("不存在", issue.Reason);
@@ -417,13 +417,13 @@ public class ImportServiceTests
     public void ImportRows_MultiClass_SkipsDuplicatesPerClass()
     {
         using var context = new TestDatabase();
-        var target = context.Classes.Create("高二14班");
+        var target = context.Classes.Create("示例班");
         context.Students.Add(target, "张三");
         var rows = Rows.Of(
             new[] { "班级", "姓名" },
-            new[] { "高二14班", "张三" },
-            new[] { "高二15班", "张三" },
-            new[] { "高二14班", "李四" });
+            new[] { "示例班", "张三" },
+            new[] { "示例二班", "张三" },
+            new[] { "示例班", "李四" });
 
         var options = Options(target, nameColumn: 1);
         options.HasHeader = true;
@@ -433,10 +433,10 @@ public class ImportServiceTests
 
         Assert.Equal(2, result.TotalImported);
         Assert.Equal(1, result.TotalSkipped);
-        var summary14 = result.Classes.Single(c => c.ClassName == "高二14班");
+        var summary14 = result.Classes.Single(c => c.ClassName == "示例班");
         Assert.Equal(1, summary14.Imported);
         Assert.Equal(1, summary14.SkippedDuplicate);
-        var summary15 = result.Classes.Single(c => c.ClassName == "高二15班");
+        var summary15 = result.Classes.Single(c => c.ClassName == "示例二班");
         Assert.Equal(1, summary15.Imported);
         Assert.Equal(0, summary15.SkippedDuplicate);
     }
@@ -445,14 +445,14 @@ public class ImportServiceTests
     public void ImportRows_MultiClass_ReplaceModeClearsEachTargetClass()
     {
         using var context = new TestDatabase();
-        var target = context.Classes.Create("高二14班");
-        var other = context.Classes.Create("高二15班");
+        var target = context.Classes.Create("示例班");
+        var other = context.Classes.Create("示例二班");
         context.Students.AddMany(target, new[] { "旧甲", "旧乙" });
         context.Students.AddMany(other, new[] { "旧丙" });
 
         var rows = Rows.Of(
-            new[] { "高二14班", "张三" },
-            new[] { "高二15班", "李四" });
+            new[] { "示例班", "张三" },
+            new[] { "示例二班", "李四" });
 
         var options = Options(target, nameColumn: 1);
         options.ClassColumnIndex = 0;
@@ -470,10 +470,10 @@ public class ImportServiceTests
     public void ImportRows_MultiClass_TrimsClassNamesAndKeepsBlankNameRowsOutOfClasses()
     {
         using var context = new TestDatabase();
-        var target = context.Classes.Create("高二14班");
+        var target = context.Classes.Create("示例班");
         var rows = Rows.Of(
-            new[] { " 高二15班 ", " 张三 " },
-            new[] { "\u3000高二15班\u3000", "李四" },
+            new[] { " 示例二班 ", " 张三 " },
+            new[] { "\u3000示例二班\u3000", "李四" },
             new[] { "", "王五" },
             new[] { "   ", "赵六" });
 
@@ -483,7 +483,7 @@ public class ImportServiceTests
         var result = context.Import.ImportRows(rows, options);
 
         // 两个班级分组 + 一条"班级列为空"的汇总行，保证行数统计对得上。
-        var classSummary = Assert.Single(result.Classes, c => c.ClassName == "高二15班");
+        var classSummary = Assert.Single(result.Classes, c => c.ClassName == "示例二班");
         Assert.Equal(2, classSummary.Imported);
         Assert.Equal(new[] { "张三", "李四" }, context.Students.GetByClass(classSummary.ClassId).Select(s => s.Name));
         Assert.Equal(0, context.Students.Count(target));
@@ -500,7 +500,7 @@ public class ImportServiceTests
     public void ImportRows_MultiClass_NoUsableRows_ReturnsZeroSummaryInsteadOfThrowing()
     {
         using var context = new TestDatabase();
-        var target = context.Classes.Create("高二14班");
+        var target = context.Classes.Create("示例班");
         var options = Options(target, nameColumn: 1);
         options.ClassColumnIndex = 0;
 
@@ -516,14 +516,14 @@ public class ImportServiceTests
     public void ImportRows_MultiClass_ClassColumnEqualToNameColumn_UsesSingleClassPath()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         var options = Options(classId, nameColumn: 0);
         options.ClassColumnIndex = 0;
 
         var result = context.Import.ImportRows(Rows.Of(new[] { "张三" }, new[] { "李四" }), options);
 
         var summary = Assert.Single(result.Classes);
-        Assert.Equal("高二14班", summary.ClassName);
+        Assert.Equal("示例班", summary.ClassName);
         Assert.Equal(2, summary.Imported);
         Assert.Equal(new[] { "张三", "李四" }, context.Students.GetByClass(classId).Select(s => s.Name));
     }
@@ -532,7 +532,7 @@ public class ImportServiceTests
     public void ImportRows_EmptyRows_ProducesZeroCounts()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
 
         var result = context.Import.ImportRows(Array.Empty<IReadOnlyList<string>>(), Options(classId));
 
@@ -547,7 +547,7 @@ public class ImportServiceTests
     public void ImportResult_BuildSummary_MentionsCountsAndIssues()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         context.Students.Add(classId, "张三");
         var rows = Rows.Of(new[] { "张三" }, new[] { "李四" }, new[] { "20240101" }, new[] { "" });
 
@@ -555,7 +555,7 @@ public class ImportServiceTests
         var text = result.BuildSummary();
 
         Assert.Contains("成功导入 1 人", text);
-        Assert.Contains("高二14班", text);
+        Assert.Contains("示例班", text);
         Assert.Contains("重名跳过 1 人", text);
         Assert.Contains("空白行跳过 1 行", text);
         Assert.Contains("异常数据 1 条", text);

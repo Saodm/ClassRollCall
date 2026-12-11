@@ -11,14 +11,14 @@ public class HistoryServiceTests
     public void Record_ThenGetRecent_ReturnsEntryWithNamesAndClass()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二9班");
+        var classId = context.Classes.Create("示例班");
         var history = new HistoryService(context.Database);
 
         history.Record(classId, Picked("张三"));
 
         var entry = Assert.Single(history.GetRecent());
         Assert.Equal("张三", entry.Names);
-        Assert.Equal("高二9班", entry.ClassName);
+        Assert.Equal("示例班", entry.ClassName);
         Assert.Equal(1, entry.Count);
         Assert.True(entry.CreatedAt > DateTime.Now.AddMinutes(-2));
     }
@@ -27,7 +27,7 @@ public class HistoryServiceTests
     public void Record_TwoStudents_NamesJoinedAndCountIsTwo()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二9班");
+        var classId = context.Classes.Create("示例班");
         var history = new HistoryService(context.Database);
 
         history.Record(classId, Picked("张三", "李四"));
@@ -41,7 +41,7 @@ public class HistoryServiceTests
     public void Record_EmptyPick_IsNotStored()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二9班");
+        var classId = context.Classes.Create("示例班");
         var history = new HistoryService(context.Database);
 
         history.Record(classId, Array.Empty<Student>());
@@ -53,7 +53,7 @@ public class HistoryServiceTests
     public void GetRecent_ReturnsNewestFirst()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二9班");
+        var classId = context.Classes.Create("示例班");
         var history = new HistoryService(context.Database);
 
         history.Record(classId, Picked("第一"));
@@ -133,7 +133,7 @@ public class HistoryServiceTests
     public void Record_KeepsOnlyMostRecentEntriesBeyondLimit()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二9班");
+        var classId = context.Classes.Create("示例班");
         var history = new HistoryService(context.Database);
 
         // 写入比上限多 5 条，验证裁剪逻辑不会让数据无限增长。
@@ -166,7 +166,7 @@ public class HistoryServiceTests
     public void TimeText_IsFormattedForDisplay()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二9班");
+        var classId = context.Classes.Create("示例班");
         var history = new HistoryService(context.Database);
         history.Record(classId, Picked("张三"));
 

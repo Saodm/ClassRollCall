@@ -13,10 +13,10 @@ public class DatabaseServiceTests
         context.Database.EnsureCreated();
         context.Database.EnsureCreated();
 
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         context.Database.EnsureCreated();
 
-        Assert.Equal("高二14班", context.Classes.GetById(classId)?.Name);
+        Assert.Equal("示例班", context.Classes.GetById(classId)?.Name);
     }
 
     [Fact]
@@ -32,12 +32,12 @@ public class DatabaseServiceTests
     {
         using var context = new TestDatabase();
 
-        var id = context.Classes.Create("高二14班");
+        var id = context.Classes.Create("示例班");
 
         Assert.True(id > 0);
         var loaded = context.Classes.GetById(id);
         Assert.NotNull(loaded);
-        Assert.Equal("高二14班", loaded!.Name);
+        Assert.Equal("示例班", loaded!.Name);
         Assert.Equal(0, loaded.StudentCount);
         Assert.Single(context.Classes.GetAll());
     }
@@ -47,18 +47,18 @@ public class DatabaseServiceTests
     {
         using var context = new TestDatabase();
 
-        var id = context.Classes.Create("  \u3000高二14班 \u3000 ");
+        var id = context.Classes.Create("  \u3000示例班 \u3000 ");
 
-        Assert.Equal("高二14班", context.Classes.GetById(id)?.Name);
+        Assert.Equal("示例班", context.Classes.GetById(id)?.Name);
     }
 
     [Fact]
     public void ClassService_Create_DuplicateName_ThrowsDomainException()
     {
         using var context = new TestDatabase();
-        context.Classes.Create("高二14班");
+        context.Classes.Create("示例班");
 
-        var ex = Assert.Throws<DomainException>(() => context.Classes.Create("高二14班"));
+        var ex = Assert.Throws<DomainException>(() => context.Classes.Create("示例班"));
 
         Assert.Contains("已存在", ex.Message);
         Assert.Single(context.Classes.GetAll());
@@ -87,35 +87,35 @@ public class DatabaseServiceTests
     public void ClassService_Rename_UpdatesName()
     {
         using var context = new TestDatabase();
-        var id = context.Classes.Create("高二14班");
+        var id = context.Classes.Create("示例班");
 
-        context.Classes.Rename(id, " 高二15班 ");
+        context.Classes.Rename(id, " 示例二班 ");
 
-        Assert.Equal("高二15班", context.Classes.GetById(id)?.Name);
+        Assert.Equal("示例二班", context.Classes.GetById(id)?.Name);
     }
 
     [Fact]
     public void ClassService_Rename_ToExistingName_ThrowsDomainException()
     {
         using var context = new TestDatabase();
-        var first = context.Classes.Create("高二14班");
-        context.Classes.Create("高二15班");
+        var first = context.Classes.Create("示例班");
+        context.Classes.Create("示例二班");
 
-        var ex = Assert.Throws<DomainException>(() => context.Classes.Rename(first, "高二15班"));
+        var ex = Assert.Throws<DomainException>(() => context.Classes.Rename(first, "示例二班"));
 
         Assert.Contains("已存在", ex.Message);
-        Assert.Equal("高二14班", context.Classes.GetById(first)?.Name);
+        Assert.Equal("示例班", context.Classes.GetById(first)?.Name);
     }
 
     [Fact]
     public void ClassService_Rename_ToOwnName_IsAllowed()
     {
         using var context = new TestDatabase();
-        var id = context.Classes.Create("高二14班");
+        var id = context.Classes.Create("示例班");
 
-        context.Classes.Rename(id, "高二14班");
+        context.Classes.Rename(id, "示例班");
 
-        Assert.Equal("高二14班", context.Classes.GetById(id)?.Name);
+        Assert.Equal("示例班", context.Classes.GetById(id)?.Name);
     }
 
     [Fact]
@@ -130,17 +130,17 @@ public class DatabaseServiceTests
     public void ClassService_Rename_EmptyName_ThrowsDomainException()
     {
         using var context = new TestDatabase();
-        var id = context.Classes.Create("高二14班");
+        var id = context.Classes.Create("示例班");
 
         Assert.Throws<DomainException>(() => context.Classes.Rename(id, "  "));
-        Assert.Equal("高二14班", context.Classes.GetById(id)?.Name);
+        Assert.Equal("示例班", context.Classes.GetById(id)?.Name);
     }
 
     [Fact]
     public void ClassService_Delete_RemovesClass()
     {
         using var context = new TestDatabase();
-        var id = context.Classes.Create("高二14班");
+        var id = context.Classes.Create("示例班");
 
         context.Classes.Delete(id);
 
@@ -152,7 +152,7 @@ public class DatabaseServiceTests
     public void ClassService_Delete_CascadesToStudents()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         context.Students.AddMany(classId, new[] { "张三", "李四", "王五" });
         Assert.Equal(3, context.Students.Count(classId));
 
@@ -175,13 +175,13 @@ public class DatabaseServiceTests
     public void ClassService_GetAll_ReportsStudentCountAndDisplayName()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         context.Students.AddMany(classId, new[] { "张三", "李四" });
 
         var schoolClass = context.Classes.GetAll().Single();
 
         Assert.Equal(2, schoolClass.StudentCount);
-        Assert.Equal("高二14班 (2)", schoolClass.DisplayName);
+        Assert.Equal("示例班 (2)", schoolClass.DisplayName);
     }
 
     [Fact]
@@ -199,7 +199,7 @@ public class DatabaseServiceTests
     public void ClassService_EnsureAtLeastOneClass_ReusesExistingClass()
     {
         using var context = new TestDatabase();
-        var first = context.Classes.Create("高二14班");
+        var first = context.Classes.Create("示例班");
 
         var id = context.Classes.EnsureAtLeastOneClass();
 
@@ -211,7 +211,7 @@ public class DatabaseServiceTests
     public void StudentService_Add_InsertsNormalizedName()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
 
         var id = context.Students.Add(classId, "  \u3000张三\u200B \u3000");
 
@@ -225,7 +225,7 @@ public class DatabaseServiceTests
     public void StudentService_Add_InvalidName_ThrowsDomainException()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
 
         Assert.Throws<DomainException>(() => context.Students.Add(classId, "   "));
         Assert.Throws<DomainException>(() => context.Students.Add(classId, "20240101"));
@@ -236,7 +236,7 @@ public class DatabaseServiceTests
     public void StudentService_Add_AllowsDuplicateNamesAsSeparateStudents()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
 
         var first = context.Students.Add(classId, "张三");
         var second = context.Students.Add(classId, "张三");
@@ -249,7 +249,7 @@ public class DatabaseServiceTests
     public void StudentService_AddMany_SkipsBlankAndInvalidNames()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
 
         var added = context.Students.AddMany(classId, new[] { "张三", "", "   ", "李四", "20240101", "王五" });
 
@@ -261,7 +261,7 @@ public class DatabaseServiceTests
     public void StudentService_Rename_UpdatesName()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         var studentId = context.Students.Add(classId, "张三");
 
         context.Students.Rename(studentId, " 张三丰 ");
@@ -281,7 +281,7 @@ public class DatabaseServiceTests
     public void StudentService_Rename_InvalidName_ThrowsDomainException()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         var studentId = context.Students.Add(classId, "张三");
 
         Assert.Throws<DomainException>(() => context.Students.Rename(studentId, "123456"));
@@ -292,7 +292,7 @@ public class DatabaseServiceTests
     public void StudentService_Delete_RemovesOnlyRequestedStudents()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         context.Students.AddMany(classId, new[] { "张三", "李四", "王五" });
         var students = context.Students.GetByClass(classId);
         var target = students.Single(s => s.Name == "李四");
@@ -315,8 +315,8 @@ public class DatabaseServiceTests
     public void StudentService_DeleteAll_ClearsClassOnly()
     {
         using var context = new TestDatabase();
-        var first = context.Classes.Create("高二14班");
-        var second = context.Classes.Create("高二15班");
+        var first = context.Classes.Create("示例班");
+        var second = context.Classes.Create("示例二班");
         context.Students.AddMany(first, new[] { "张三", "李四" });
         context.Students.AddMany(second, new[] { "王五" });
 
@@ -331,7 +331,7 @@ public class DatabaseServiceTests
     public void StudentService_Search_FiltersByKeyword()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         context.Students.AddMany(classId, new[] { "张三", "张三丰", "李四", "王五" });
 
         Assert.Equal(
@@ -345,7 +345,7 @@ public class DatabaseServiceTests
     public void StudentService_Search_BlankKeyword_ReturnsAll()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         context.Students.AddMany(classId, new[] { "张三", "李四" });
 
         Assert.Equal(2, context.Students.Search(classId, null).Count);
@@ -356,7 +356,7 @@ public class DatabaseServiceTests
     public void StudentService_Search_EscapesLikeWildcards()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         context.Students.AddMany(classId, new[] { "张三", "李四", "100%的人" });
 
         // A bare '%' would match everything if it were not escaped.
@@ -367,7 +367,7 @@ public class DatabaseServiceTests
     public void StudentService_Search_NoMatch_ReturnsEmpty()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
         context.Students.AddMany(classId, new[] { "张三", "李四" });
 
         Assert.Empty(context.Students.Search(classId, "王五"));
@@ -377,7 +377,7 @@ public class DatabaseServiceTests
     public void StudentService_Count_IsAccurate()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
 
         Assert.Equal(0, context.Students.Count(classId));
 
@@ -393,8 +393,8 @@ public class DatabaseServiceTests
     public void Students_OfDifferentClasses_StayIsolated()
     {
         using var context = new TestDatabase();
-        var first = context.Classes.Create("高二14班");
-        var second = context.Classes.Create("高二15班");
+        var first = context.Classes.Create("示例班");
+        var second = context.Classes.Create("示例二班");
 
         context.Students.AddMany(first, new[] { "张三", "李四" });
         context.Students.AddMany(second, new[] { "王五", "赵六", "钱七" });
@@ -418,8 +418,8 @@ public class DatabaseServiceTests
     public void Students_SameNameInDifferentClasses_AreIndependent()
     {
         using var context = new TestDatabase();
-        var first = context.Classes.Create("高二14班");
-        var second = context.Classes.Create("高二15班");
+        var first = context.Classes.Create("示例班");
+        var second = context.Classes.Create("示例二班");
 
         var firstId = context.Students.Add(first, "张三");
         var secondId = context.Students.Add(second, "张三");
@@ -437,8 +437,8 @@ public class DatabaseServiceTests
     public void StudentService_ExistsName_IsClassScoped()
     {
         using var context = new TestDatabase();
-        var first = context.Classes.Create("高二14班");
-        var second = context.Classes.Create("高二15班");
+        var first = context.Classes.Create("示例班");
+        var second = context.Classes.Create("示例二班");
         context.Students.Add(first, "张三");
 
         Assert.True(context.Students.ExistsName(first, "张三"));
@@ -450,7 +450,7 @@ public class DatabaseServiceTests
     public void StudentService_SortOrder_FollowsInsertionOrder()
     {
         using var context = new TestDatabase();
-        var classId = context.Classes.Create("高二14班");
+        var classId = context.Classes.Create("示例班");
 
         context.Students.AddMany(classId, new[] { "张三", "李四", "王五" });
 
