@@ -1,0 +1,41 @@
+# ---- 构建产物 ----
+bin/
+obj/
+[Bb]in/
+[Oo]bj/
+publish/
+*.user
+*.suo
+.vs/
+
+# ---- 测试与覆盖率 ----
+TestResults/
+*.trx
+coverage*.xml
+coverage*.json
+
+# ---- 本地交付物（EXE 与压缩包发到 Release，不进仓库）----
+dist/
+_pkgbuild/
+_pkgtest/
+
+# ---- 运行期数据（绝不入库）----
+*.db
+*.db-shm
+*.db-wal
+settings.json
+logs/
+ClassRollCall/
+
+# ---- 临时/编辑器 ----
+*.tmp
+*.bak
+*.orig
+*.log
+_*.png
+Thumbs.db
+desktop.ini
+
+# ��Ŀ¼��ŵĶ�����
+*.exe
+*.zip

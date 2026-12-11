@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- 自定义 Main（Program.cs）用于单实例检查，因此显式指定入口点 -->
+    <StartupObject>ClassRollCall.App.Program</StartupObject>
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AssemblyName>ClassRollCall</AssemblyName>
+    <RootNamespace>ClassRollCall.App</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0.0</FileVersion>
+    <AssemblyTitle>课堂悬浮点名器</AssemblyTitle>
+    <Product>课堂悬浮点名器</Product>
+    <Description>Windows 课堂悬浮式点名器</Description>
+    <Company>ClassRollCall</Company>
+    <Copyright>ClassRollCall</Copyright>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+    <NeutralLanguage>zh-CN</NeutralLanguage>
+  </PropertyGroup>
+
+  <!-- 发布相关：自包含 + 单文件，双击即可运行，无需安装 .NET -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishReadyToRun>false</PublishReadyToRun>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ClassRollCall.Core\ClassRollCall.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="assets\app.ico" />
+  </ItemGroup>
+
+  <!--
+    内置默认名单：把 assets\SeedRoster.txt 作为嵌入资源编译进 EXE。
+    打包时替换这个文件（格式见 Services/SeedData.cs 的注释），
+    EXE 首次运行就会自动建立对应班级并导入名单，用户不需要手动导入。
+  -->
+  <ItemGroup>
+    <EmbeddedResource Include="assets\SeedRoster.txt" Condition="Exists('assets\SeedRoster.txt')" />
+  </ItemGroup>
+
+  <!-- WinForms 只用于托盘图标；移除其隐式 using，避免与 WPF 类型（Point/Brush/MenuItem...）冲突 -->
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+</Project>

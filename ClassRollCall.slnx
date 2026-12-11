@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ClassRollCall.App/ClassRollCall.App.csproj" />
+    <Project Path="src/ClassRollCall.Core/ClassRollCall.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ClassRollCall.Tests/ClassRollCall.Tests.csproj" />
+  </Folder>
+</Solution>

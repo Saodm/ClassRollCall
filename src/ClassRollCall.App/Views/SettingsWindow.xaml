@@ -1,0 +1,222 @@
+<Window x:Class="ClassRollCall.App.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="设置 - 课堂悬浮点名器"
+        Width="720" Height="720"
+        MinWidth="640" MinHeight="560"
+        WindowStyle="SingleBorderWindow"
+        Background="#F4F6FA"
+        FontFamily="Microsoft YaHei UI, Microsoft YaHei, Segoe UI"
+        FontSize="13"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="../Themes/Light.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="White" CornerRadius="10" BorderBrush="#E6EBF2" BorderThickness="1"
+                Padding="14,10" Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="设置" FontSize="16" FontWeight="SemiBold" Foreground="#1B2430"
+                           VerticalAlignment="Center" />
+                <TextBlock Text="修改后立即生效，无需重启" FontSize="11.5" Foreground="#93A1B5"
+                           VerticalAlignment="Center" Margin="12,0,0,0" />
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+            <StackPanel>
+
+                <!-- 悬浮球设置 -->
+                <Border Background="White" CornerRadius="10" BorderBrush="#E6EBF2" BorderThickness="1"
+                        Padding="16" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="悬浮球设置" Style="{StaticResource SectionTitle}" Margin="0,0,0,12" />
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="86" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="悬浮球尺寸" VerticalAlignment="Center" />
+                            <Slider x:Name="BallSizeSlider" Grid.Column="1" Minimum="40" Maximum="140"
+                                    SmallChange="2" LargeChange="10" Value="50"
+                                    ValueChanged="OnBallSliderChanged" />
+                            <TextBlock x:Name="BallSizeValue" Grid.Column="2" Text="50 px" VerticalAlignment="Center"
+                                       HorizontalAlignment="Right" Foreground="#2D6FD8" FontWeight="SemiBold" />
+                        </Grid>
+                        <TextBlock Text="40 – 140 像素，默认 50。也可在悬浮球上按住 Ctrl 滚动滚轮快速调整。"
+                                   Style="{StaticResource MutedText}" Margin="120,0,0,16" />
+
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="86" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="不透明度" VerticalAlignment="Center" />
+                            <Slider x:Name="BallOpacitySlider" Grid.Column="1" Minimum="20" Maximum="100"
+                                    SmallChange="1" LargeChange="10" Value="50"
+                                    ValueChanged="OnBallSliderChanged" />
+                            <TextBlock x:Name="BallOpacityValue" Grid.Column="2" Text="50%" VerticalAlignment="Center"
+                                       HorizontalAlignment="Right" Foreground="#2D6FD8" FontWeight="SemiBold" />
+                        </Grid>
+                        <TextBlock x:Name="OpacityHint" Text="当前 50% 不透明：数字越小越通透"
+                                   Style="{StaticResource MutedText}" Margin="120,0,0,16" />
+
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="86" />
+                                <ColumnDefinition Width="70" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="边缘弧度" VerticalAlignment="Center" />
+                            <Slider x:Name="BallRadiusSlider" Grid.Column="1" Minimum="0" Maximum="100"
+                                    SmallChange="1" LargeChange="10" Value="70"
+                                    ValueChanged="OnBallSliderChanged" />
+                            <TextBlock x:Name="BallRadiusValue" Grid.Column="2" Text="70%" VerticalAlignment="Center"
+                                       HorizontalAlignment="Right" Foreground="#2D6FD8" FontWeight="SemiBold" />
+                            <Border x:Name="CornerPreview" Grid.Column="3" Width="44" Height="44" CornerRadius="22"
+                                    HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Offset="0" Color="#3B82F6" />
+                                        <GradientStop Offset="1" Color="#1D4ED8" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                        </Grid>
+                        <TextBlock x:Name="RadiusHint" Text="70% = 圆角矩形" Style="{StaticResource MutedText}"
+                                   Margin="120,0,0,16" />
+
+                        <WrapPanel Margin="120,0,0,0">
+                            <Button Content="恢复默认外观" Padding="12,6" Margin="0,0,8,0"
+                                    Click="OnResetBallAppearance" />
+                            <Button Content="恢复默认位置（屏幕右侧中间）" Padding="12,6" Click="OnResetBallPosition" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 点名面板设置 -->
+                <Border Background="White" CornerRadius="10" BorderBrush="#E6EBF2" BorderThickness="1"
+                        Padding="16" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="点名面板设置" Style="{StaticResource SectionTitle}" Margin="0,0,0,12" />
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="86" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="面板宽度" VerticalAlignment="Center" />
+                            <Slider x:Name="PanelWidthSlider" Grid.Column="1" Minimum="260" Maximum="640"
+                                    SmallChange="4" LargeChange="20" Value="300"
+                                    ValueChanged="OnPanelSliderChanged" />
+                            <TextBlock x:Name="PanelWidthValue" Grid.Column="2" Text="300 px" VerticalAlignment="Center"
+                                       HorizontalAlignment="Right" Foreground="#2D6FD8" FontWeight="SemiBold" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="86" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="面板高度" VerticalAlignment="Center" />
+                            <Slider x:Name="PanelHeightSlider" Grid.Column="1" Minimum="200" Maximum="620"
+                                    SmallChange="4" LargeChange="20" Value="300"
+                                    ValueChanged="OnPanelSliderChanged" />
+                            <TextBlock x:Name="PanelHeightValue" Grid.Column="2" Text="300 px" VerticalAlignment="Center"
+                                       HorizontalAlignment="Right" Foreground="#2D6FD8" FontWeight="SemiBold" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="86" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="姓名字体大小" VerticalAlignment="Center" />
+                            <Slider x:Name="NameFontSlider" Grid.Column="1" Minimum="0" Maximum="200"
+                                    SmallChange="2" LargeChange="10" Value="0"
+                                    ValueChanged="OnPanelSliderChanged" />
+                            <TextBlock x:Name="NameFontValue" Grid.Column="2" Text="自动适配" VerticalAlignment="Center"
+                                       HorizontalAlignment="Right" Foreground="#2D6FD8" FontWeight="SemiBold" />
+                        </Grid>
+                        <CheckBox x:Name="AutoFontCheck" Content="按面板大小自动适配姓名字体（推荐）" IsChecked="True"
+                                  Margin="120,4,0,0" Checked="OnAutoFontChanged" Unchecked="OnAutoFontChanged" />
+                        <TextBlock Text="关闭自动适配后，姓名字号固定；面板过小时可能显示拥挤。"
+                                   Style="{StaticResource MutedText}" Margin="120,6,0,16" />
+
+                        <WrapPanel Margin="120,0,0,0">
+                            <Button Content="恢复默认尺寸" Padding="12,6" Click="OnResetPanelSize" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 系统设置 -->
+                <Border Background="White" CornerRadius="10" BorderBrush="#E6EBF2" BorderThickness="1"
+                        Padding="16" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="系统设置" Style="{StaticResource SectionTitle}" Margin="0,0,0,12" />
+
+                        <CheckBox x:Name="AutoStartCheck" Content="开机自启动（Windows 登录后自动显示悬浮球）"
+                                  Margin="0,0,0,6" Checked="OnAutoStartChanged" Unchecked="OnAutoStartChanged" />
+                        <TextBlock x:Name="AutoStartStatus" Style="{StaticResource MutedText}" Margin="26,0,0,14" />
+
+                        <CheckBox x:Name="TrayCheck" Content="在系统托盘保留图标" Margin="0,0,0,6"
+                                  Checked="OnTrayChanged" Unchecked="OnTrayChanged" />
+                        <TextBlock Text="关闭后仍可通过悬浮球右键菜单操作；只有从托盘或右键菜单选择「退出应用」才会真正退出程序。"
+                                   Style="{StaticResource MutedText}" Margin="26,0,0,14" />
+
+                        <CheckBox x:Name="AnimationCheck" Content="抽取时显示滚动动画（约 0.6 秒）" Margin="0,0,0,6"
+                                  Checked="OnAnimationChanged" Unchecked="OnAnimationChanged" />
+
+                        <CheckBox x:Name="TopmostCheck" Content="持续保持窗口置顶（兼容 PowerPoint 全屏放映）"
+                                  Margin="0,0,0,4" Checked="OnTopmostChanged" Unchecked="OnTopmostChanged" />
+                        <TextBlock Text="建议保持开启：程序会周期性重申窗口置顶，避免被 PowerPoint 放映窗口压住。"
+                                   Style="{StaticResource MutedText}" Margin="26,0,0,14" />
+
+                        <Border Background="#F6F8FC" CornerRadius="8" Padding="12" Margin="0,2,0,12">
+                            <StackPanel>
+                                <TextBlock Text="数据文件位置（与 EXE 分离，移动程序不会丢数据）" FontSize="12"
+                                           Foreground="#5B6B85" FontWeight="SemiBold" />
+                                <TextBlock x:Name="DataPathText" Text="" FontSize="12" Foreground="#26313F"
+                                           Margin="0,4,0,0" TextWrapping="Wrap" />
+                                <TextBlock x:Name="DbPathText" Text="" FontSize="11.5" Foreground="#7B8A9E"
+                                           Margin="0,2,0,0" TextWrapping="Wrap" />
+                                <TextBlock Text="当前程序路径：" FontSize="11.5" Foreground="#7B8A9E"
+                                           Margin="0,8,0,0" />
+                                <TextBlock x:Name="ExePathText" Text="" FontSize="11.5" Foreground="#7B8A9E"
+                                           TextWrapping="Wrap" />
+                                <Button Content="打开数据文件夹" Padding="10,5" HorizontalAlignment="Left"
+                                        Margin="0,10,0,0" Click="OnOpenDataFolder" />
+                            </StackPanel>
+                        </Border>
+
+                        <Button Content="恢复全部默认设置" Style="{StaticResource DangerLightButton}"
+                                HorizontalAlignment="Left" Padding="12,6" Click="OnResetAll" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="关闭" Style="{StaticResource PrimaryLightButton}" MinWidth="90" Click="OnClose" />
+        </StackPanel>
+    </Grid>
+</Window>
