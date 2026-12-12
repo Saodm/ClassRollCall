@@ -58,39 +58,89 @@ internal static class SeedData
 
     public static void EnsureDemoData(AppHost host)
     {
-        // 只在第一次启动时写入默认/示例名单。DemoDataSeeded 是持久化标记：
-        // 用户把名单删掉之后重启，程序不会再把它们填回来。
-        if (host.Settings.DemoDataSeeded)
-        {
-            return;
-        }
-
-        // 已经有数据的用户：只补一个空班级，绝不写入任何示例数据。
-        var existing = host.Classes.GetAll();
-        if (existing.Count > 0 && existing.Any(c => c.StudentCount > 0))
-        {
-            host.Settings.DemoDataSeeded = true;
-            host.SaveSettings();
-            return;
-        }
-
+        // 关键设计：用"名单指纹"判断，而不是一个全局的 DemoDataSeeded 开关。
+        //
+        // 背景（曾经的真 bug）：同一台电脑上先跑过 9 班专用包、再跑 11 班专用包时，
+        // 全局开关已经置位，导致 11 班的包根本不导入自己的名单，用户点开看到的还是 9 班。
+        // 现在改为记住"已经导入过哪一份名单"（按内容算指纹），
+        // 换一个 EXE（不同名单）就会正常导入它自己的那一份，而同一份名单永不重复导入。
         var roster = TryReadEmbeddedRoster();
-        if (roster is { Classes.Count: > 0 })
+        var fingerprint = roster is null ? "(无内嵌名单)" : ComputeFingerprint(roster);
+
+        var alreadyImported = host.Settings.ImportedRosterFingerprints.Contains(fingerprint);
+
+        if (roster is null)
         {
-            ImportRoster(host, roster);
-        }
-        else
-        {
+            // 没有内嵌名单的通用构建：维持原行为，仅首次运行补一个示例班级。
+            if (host.Settings.DemoDataSeeded)
+            {
+                return;
+            }
+
             var classId = host.Classes.EnsureAtLeastOneClass("示例班级");
             if (host.Classes.GetAll().Count == 1 && host.Students.Count(classId) == 0)
             {
                 host.Students.AddMany(classId, DemoNames);
                 AppLog.Info($"已写入示例名单 {DemoNames.Length} 人（班级：示例班级）。");
             }
+
+            host.Settings.DemoDataSeeded = true;
+            host.SaveSettings();
+            return;
         }
 
+        if (roster.Classes.Count == 0)
+        {
+            return;
+        }
+
+        // 保证包内声明的班级一定存在；若本机还没有该班级，就把它设为当前班级，
+        // 这样用户双击专用包后打开面板看到的一定是这个包对应的班。
+        var declaredClass = roster.Classes[0].ClassName;
+        var existing = host.Classes.GetAll()
+            .FirstOrDefault(c => string.Equals(c.Name, declaredClass, StringComparison.OrdinalIgnoreCase));
+
+        if (alreadyImported && existing is not null)
+        {
+            // 这份名单以前导入过：不重复导入，但如果当前班级不是它，就切过去。
+            if (host.Settings.CurrentClassId != existing.Id)
+            {
+                host.Settings.CurrentClassId = existing.Id;
+                host.SaveSettings();
+                AppLog.Info($"内嵌名单「{declaredClass}」已存在，已切换为当前班级。");
+            }
+
+            return;
+        }
+
+        ImportRoster(host, roster);
+
+        host.Settings.ImportedRosterFingerprints.Add(fingerprint);
         host.Settings.DemoDataSeeded = true;
+
+        // 把刚导入的班级设为当前班级（专用包的核心体验：打开就是自己班的名单）。
+        var imported = host.Classes.GetAll()
+            .FirstOrDefault(c => string.Equals(c.Name, declaredClass, StringComparison.OrdinalIgnoreCase));
+        if (imported is not null)
+        {
+            host.Settings.CurrentClassId = imported.Id;
+        }
+
         host.SaveSettings();
+    }
+
+    /// <summary>按班级名 + 全部姓名顺序算一个稳定指纹，用于识别"这是哪一份名单"。</summary>
+    private static string ComputeFingerprint(RosterFile roster)
+    {
+        var builder = new StringBuilder();
+        foreach (var (className, names) in roster.Classes)
+        {
+            builder.Append(className).Append(':').Append(string.Join("|", names)).Append(';');
+        }
+
+        using var sha = System.Security.Cryptography.SHA256.Create();
+        var hash = sha.ComputeHash(Encoding.UTF8.GetBytes(builder.ToString()));
+        return Convert.ToHexString(hash).Substring(0, 16);
     }
 
     private sealed class RosterFile

@@ -70,7 +70,21 @@ public sealed class AppSettings
     /// <summary>示例名单是否已经写入过。写入后即置位，用户清空名单后不会再被自动填回。</summary>
     public bool DemoDataSeeded { get; set; }
 
-    public AppSettings Clone() => (AppSettings)MemberwiseClone();
+    /// <summary>
+    /// 已经导入过的内嵌名单指纹（见 Services/SeedData.cs）。
+    /// 同一台电脑上先后运行不同班级的专用包时，用它区分"这份名单导过没有"，
+    /// 避免全局开关导致新包不导入自己的名单。
+    /// </summary>
+    public List<string> ImportedRosterFingerprints { get; set; } = new();
+
+    public AppSettings Clone()
+    {
+        var copy = (AppSettings)MemberwiseClone();
+        // MemberwiseClone 是浅拷贝，集合成员会共享同一个 List，
+        // 保存设置时用副本做 Clamp 就会污染调用方的指纹列表，这里必须深拷贝。
+        copy.ImportedRosterFingerprints = new List<string>(ImportedRosterFingerprints);
+        return copy;
+    }
 
     public void Clamp()
     {
