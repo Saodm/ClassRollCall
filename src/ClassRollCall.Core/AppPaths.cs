@@ -9,10 +9,17 @@ public static class AppPaths
 {
     public const string FolderName = "ClassRollCall";
 
+    /// <summary>
+    /// 数据根目录覆盖值。由 App 层在启动时解析可用位置后写入；
+    /// 为 null 时使用标准的 %LOCALAPPDATA%\ClassRollCall。
+    /// </summary>
+    public static string? DataDirectoryOverride { get; set; }
+
     public static string LocalAppDataDirectory =>
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
 
-    public static string DataDirectory => Path.Combine(LocalAppDataDirectory, FolderName);
+    public static string DataDirectory =>
+        DataDirectoryOverride ?? Path.Combine(LocalAppDataDirectory, FolderName);
 
     public static string DatabasePath => Path.Combine(DataDirectory, "classrollcall.db");
 

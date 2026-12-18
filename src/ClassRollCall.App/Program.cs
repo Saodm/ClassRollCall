@@ -20,7 +20,21 @@ public static class Program
         // 单文件发布时 Environment.ProcessPath 指向真实 EXE，用于注册开机自启动。
         AutoStartService.ExecutablePathOverride = Environment.ProcessPath;
 
-        using var mutex = new Mutex(initiallyOwned: true, SingleInstanceMutexName, out var createdNew);
+        // 互斥体创建本身也可能失败（受限账户 / 会话隔离 / 安全软件拦截）。
+        // 以前这里没有保护：一旦抛异常，进程在显示任何窗口之前就退出，
+        // 用户看到的就是"双击完全没反应"。现在失败也继续启动，只是失去单实例保护。
+        Mutex? mutex = null;
+        var createdNew = true;
+        try
+        {
+            mutex = new Mutex(initiallyOwned: true, SingleInstanceMutexName, out createdNew);
+        }
+        catch (Exception ex)
+        {
+            createdNew = true;
+            FailsafeLog.TryWrite("创建单实例互斥体失败，改为单实例保护关闭后继续启动：" + ex.Message);
+        }
+
         if (!createdNew)
         {
             // 已有实例在运行：通知它显示点名面板，然后安静退出，避免出现多个悬浮球。
@@ -37,12 +51,25 @@ public static class Program
                 // 忽略通知失败。
             }
 
+            mutex?.Dispose();
             return 0;
         }
 
         var app = new App();
         app.InitializeComponent();
-        return app.Run();
+        var exitCode = app.Run();
+
+        try
+        {
+            mutex?.ReleaseMutex();
+        }
+        catch
+        {
+            // 忽略释放失败。
+        }
+
+        mutex?.Dispose();
+        return exitCode;
     }
 }
 
@@ -76,8 +103,27 @@ public partial class App : Application
         try
         {
             ConfigureWinForms();
+
+            // 先确定数据目录：学校机房常见 %LOCALAPPDATA% 不可写，
+            // 必须先探测出可用位置，否则后面创建数据库会直接抛异常并静默失败。
+            if (!DataDirectoryResolver.TryResolve(out var dataDirectory, out var resolveError))
+            {
+                FailsafeLog.ShowFatal("课堂悬浮点名器 - 无法启动",
+                    "程序找不到可写的数据目录，因此无法启动。\n\n" +
+                    "已尝试的位置都不可写。\n" +
+                    "最后一次失败原因：" + resolveError + "\n\n" +
+                    "常见原因：学校电脑限制了用户目录写入，或安全软件拦截了文件创建。\n" +
+                    "请把本程序放到桌面或 D 盘等可写位置，或联系管理员。");
+                Shutdown(1);
+                return;
+            }
+
+            AppPaths.DataDirectoryOverride = dataDirectory;
             AppPaths.EnsureDirectories();
+
             AppLog.Info("应用启动。EXE=" + AutoStartService.GetExecutablePath());
+            AppLog.Info("数据目录=" + dataDirectory);
+            AppLog.Info($"系统={Environment.OSVersion} 64位={Environment.Is64BitProcess} 用户={Environment.UserName}");
 
             Host = AppHost.Create();
             PrepareFirstRun();
@@ -90,9 +136,28 @@ public partial class App : Application
         catch (Exception ex)
         {
             AppLog.Error("启动失败。", ex);
-            MessageBox.Show("启动失败：\n" + ex.Message + "\n\n日志位置：" + AppPaths.LogPath,
-                "课堂悬浮点名器", MessageBoxButton.OK, MessageBoxImage.Error);
+            // 这是"双击后什么都没出现"最可能发生的位置，必须让用户看到原因，
+            // 而不是静默退出。错误框里直接带上日志路径，便于远程排查。
+            FailsafeLog.ShowFatal("课堂悬浮点名器 - 启动失败",
+                "程序启动失败，无法显示悬浮球。\n\n" +
+                ex.GetType().Name + "：" + ex.Message + "\n\n" +
+                "数据目录：" + SafePath(() => AppPaths.DataDirectory) + "\n" +
+                "日志文件：" + SafePath(() => AppPaths.LogPath) + "\n\n" +
+                "请把这个提示截图发给开发者。");
             Shutdown(1);
+        }
+    }
+
+    /// <summary>取路径时即使失败也不影响错误提示本身。</summary>
+    private static string SafePath(Func<string> getter)
+    {
+        try
+        {
+            return getter();
+        }
+        catch
+        {
+            return "（无法获取）";
         }
     }
 
@@ -101,41 +166,50 @@ public partial class App : Application
     {
         var settings = Host.Settings;
 
-        if (!settings.FirstRunCompleted)
+        // 自启动属于"锦上添花"，在学校受限账户 / 注册表被策略锁定时会失败。
+        // 这里的任何失败都不能中断启动，否则用户看到的就是"双击没反应"。
+        try
         {
-            settings.FirstRunCompleted = true;
-
-            // 第一次启动默认启用开机自启动（写入当前用户注册表，无需管理员权限）。
-            if (settings.AutoStart)
+            if (!settings.FirstRunCompleted)
             {
-                if (Host.AutoStart.Enable(out var error))
+                settings.FirstRunCompleted = true;
+
+                // 第一次启动默认启用开机自启动（写入当前用户注册表，无需管理员权限）。
+                if (settings.AutoStart)
                 {
-                    AppLog.Info("首次启动：已启用开机自启动。");
+                    if (Host.AutoStart.Enable(out var error))
+                    {
+                        AppLog.Info("首次启动：已启用开机自启动。");
+                    }
+                    else
+                    {
+                        AppLog.Warn("首次启动启用开机自启动失败（不影响使用）：" + error);
+                    }
                 }
-                else
+
+                Host.SaveSettings();
+            }
+            else
+            {
+                // 每次启动都把真实 EXE 路径同步，用户移动程序后自启动依然有效。
+                string? syncError = null;
+                var synced = !settings.AutoStart || Host.AutoStart.Sync(out syncError);
+                if (settings.AutoStart && synced)
                 {
-                    AppLog.Warn("首次启动启用开机自启动失败：" + error);
+                    AppLog.Info("开机自启动路径已同步。");
+                }
+                else if (!string.IsNullOrEmpty(syncError))
+                {
+                    AppLog.Warn("同步开机自启动失败（不影响使用）：" + syncError);
                 }
             }
-
-            Host.SaveSettings();
         }
-        else
+        catch (Exception ex)
         {
-            // 每次启动都把真实 EXE 路径同步，用户移动程序后自启动依然有效。
-            string? syncError = null;
-            var synced = !settings.AutoStart || Host.AutoStart.Sync(out syncError);
-            if (settings.AutoStart && synced)
-            {
-                AppLog.Info("开机自启动路径已同步。");
-            }
-            else if (!string.IsNullOrEmpty(syncError))
-            {
-                AppLog.Warn("同步开机自启动失败：" + syncError);
-            }
+            AppLog.Warn("处理开机自启动时出错（不影响使用）：" + ex.Message);
         }
 
-        // 保证至少有一个班级（首次运行会建「示例班级」并写入示例名单）。
+        // 保证至少有一个班级（首次运行会建示例班级并写入名单）。
         SeedData.EnsureDemoData(Host);
         var classId = Host.CurrentClassId;
         if (settings.CurrentClassId != classId)

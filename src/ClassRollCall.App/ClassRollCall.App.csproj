@@ -32,6 +32,13 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
+    <!--
+      单文件 + 原生库自解压：这是老师最方便传播的形态（就一个 exe）。
+      已知风险：默认解压到 %TEMP%\.net\...，学校机房若把 %TEMP% 锁死或重定向，
+      进程会在显示窗口前静默退出。
+      因此配合 Program.cs 里的启动自检与 FailsafeLog：真出问题时至少能看到提示、能查到日志，
+      并在交付说明里给出"解压到可写目录"的替代做法。
+    -->
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <PublishTrimmed>false</PublishTrimmed>

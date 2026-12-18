@@ -58,12 +58,28 @@ public sealed class WindowManager : IDisposable
         Ball.ApplyAppearance();
         Ball.RestorePosition();
 
-        Tray.SetVisible(Host.Settings.ShowTrayIcon);
-        Tray.RefreshMenuState();
+        // 托盘图标依赖 NotifyIcon / 资源管理器外壳，在受限环境（安全软件拦截、
+        // shell 未就绪）里可能失败。托盘失败不能让悬浮球也起不来，这里单独兜住。
+        try
+        {
+            Tray.SetVisible(Host.Settings.ShowTrayIcon);
+            Tray.RefreshMenuState();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Warn("托盘图标启用失败（不影响悬浮球）：" + ex.Message);
+        }
 
         StartTopmostTimer();
 
-        Panel.RefreshClassList();
+        try
+        {
+            Panel.RefreshClassList();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Warn("预加载班级列表失败（面板打开时会重试）：" + ex.Message);
+        }
 
         AppLog.Info("悬浮球已显示，应用进入后台常驻。");
 
