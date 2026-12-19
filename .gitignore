@@ -1,4 +1,4 @@
-# ---- æ„å»ºäº§ç‰© ----
+# ---- build artifacts ----
 bin/
 obj/
 [Bb]in/
@@ -8,18 +8,18 @@ publish/
 *.suo
 .vs/
 
-# ---- æµ‹è¯•ä¸è¦†ç›–ç‡ ----
+# ---- test & coverage ----
 TestResults/
 *.trx
 coverage*.xml
 coverage*.json
 
-# ---- æœ¬åœ°äº¤ä»˜ç‰©ï¼ˆEXE ä¸å‹ç¼©åŒ…å‘åˆ° Releaseï¼Œä¸è¿›ä»“åº“ï¼‰----
+# ---- local deliverables (EXE & zip go to Release, not the repo) ----
 dist/
 _pkgbuild/
 _pkgtest/
 
-# ---- è¿è¡ŒæœŸæ•°æ®ï¼ˆç»ä¸å…¥åº“ï¼‰----
+# ---- runtime data (never commit) ----
 *.db
 *.db-shm
 *.db-wal
@@ -27,7 +27,7 @@ settings.json
 logs/
 ClassRollCall/
 
-# ---- ä¸´æ—¶/ç¼–è¾‘å™¨ ----
+# ---- temp / editor ----
 *.tmp
 *.bak
 *.orig
@@ -36,12 +36,15 @@ _*.png
 Thumbs.db
 desktop.ini
 
-# ¸ùÄ¿Â¼Îó·ÅµÄ¶ş½øÖÆ
+# ---- binaries accidentally placed at repo root ----
 *.exe
 *.zip
 
-# ÁÙÊ±ÌáÈ¡¹¤×÷Ä¿Â¼£¨º¬ÕæÊµ°à¼¶Ãûµ¥£¬¾ø²»Èë¿â£©
+# ---- temp extraction dir (contains real class rosters) ----
 _work/
 
-# ÁÙÊ±Ì½ÕëÄ¿Â¼
+# ---- temp probe dir ----
 _probe/
+
+# ---- net8 compat build output (contains class-roster exe) ----
+_net8/
