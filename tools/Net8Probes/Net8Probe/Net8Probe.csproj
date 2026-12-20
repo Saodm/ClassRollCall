@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>探针-net8</AssemblyName>
+    <RootNamespace>ProbeCommon</RootNamespace>
+    <StartupObject>ProbeCommon.ProbeEntry</StartupObject>
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0.0</FileVersion>
+    <AssemblyTitle>点名器探针 - .NET 8（控制台/WPF）</AssemblyTitle>
+  </PropertyGroup>
+
+  <!-- WPF 所需引用；控制台探针也会带上 WPF 程序集，不影响判断单文件/运行时初始化这一层。 -->
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Common\ProbeEntry.cs" />
+    <Compile Include="..\Common\ConsoleProbe.cs" />
+    <Compile Include="..\Common\WpfProbe.cs" />
+  </ItemGroup>
+
+</Project>

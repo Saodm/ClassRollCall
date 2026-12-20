@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>探针-net10</AssemblyName>
+    <RootNamespace>ProbeCommon</RootNamespace>
+    <StartupObject>ProbeCommon.ProbeEntry</StartupObject>
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0.0</FileVersion>
+    <AssemblyTitle>点名器探针 - .NET 10（默认，CET 开启）</AssemblyTitle>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <!-- 框架依赖发布：学校电脑已装 .NET 10 运行时，探针只有几十 KB，
+         而且测的是学校实际安装的那个 10.0.x 运行时（不是自带一份）。 -->
+    <SelfContained>false</SelfContained>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Common\ProbeEntry.cs" />
+    <Compile Include="..\Common\ConsoleProbe.cs" />
+    <Compile Include="..\Common\WpfProbe.cs" />
+  </ItemGroup>
+
+</Project>

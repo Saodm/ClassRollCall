@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>探针-net10-关CET</AssemblyName>
+    <RootNamespace>ProbeCommon</RootNamespace>
+    <StartupObject>ProbeCommon.ProbeEntry</StartupObject>
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0.0</FileVersion>
+    <AssemblyTitle>点名器探针 - .NET 10（关闭 CET 兼容标记）</AssemblyTitle>
+    <!-- 官方规避：<CETCompat>false</CETCompat> 让 apphost/singlefilehost 不带 CET 兼容标记。 -->
+    <CETCompat>false</CETCompat>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <!-- 框架依赖发布：测学校已装的 .NET 10 运行时；关 CET 标记的对照。 -->
+    <SelfContained>false</SelfContained>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Common\ProbeEntry.cs" />
+    <Compile Include="..\Common\ConsoleProbe.cs" />
+    <Compile Include="..\Common\WpfProbe.cs" />
+  </ItemGroup>
+
+</Project>
